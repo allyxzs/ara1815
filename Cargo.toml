@@ -1,0 +1,8 @@
+[package]
+name = "ara1815"
+version = "1.0.0"
+edition = "2021"
+description = "Jet lag adjustment schedule by direction and time zones crossed: pre-trip sleep shifting, estimated adjustment days, light-exposure guidance and a day-by-day wake/sleep plan."
+license = "MIT"
+
+[dependencies]
