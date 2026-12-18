@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARA 1815 · Jet Lag Planner</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#070b12;color:#e8eef7;min-height:100vh}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 16px 40px}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(26px,4.5vw,42px);margin:4px 0;letter-spacing:-.5px}
+.sub{color:#9fb0c3;max-width:640px;margin:2px 0 0;line-height:1.45}
+.pill{display:inline-block;padding:5px 12px;border-radius:999px;border:1px solid #818cf855;color:#818cf8;font-size:12.5px;font-weight:600;background:#818cf814}
+.langs{display:flex;gap:6px}.langs button{background:#101826;color:#c7d3e4;border:1px solid #26344a;border-radius:999px;padding:7px 14px;cursor:pointer;font-weight:700}
+.langs button.on{background:#818cf8;color:#071018;border-color:#818cf8}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.02));border:1px solid #22314a;border-radius:20px;padding:18px;margin-top:16px;backdrop-filter:blur(6px)}
+.card h2{margin:0 0 10px;font-size:18px}
+.big{font-size:clamp(38px,7vw,64px);font-weight:800;color:#818cf8;line-height:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.stat{background:#0c1422;border:1px solid #1e2c44;border-radius:16px;padding:14px}
+.stat .k{color:#8fa3bc;font-size:12.5px;text-transform:uppercase;letter-spacing:.6px}
+.stat .v{font-size:28px;font-weight:800;margin-top:4px;word-break:break-word}
+label{display:block;color:#9fb0c3;font-size:13px;margin:10px 0 4px}
+input,textarea{width:100%;background:#0a1220;color:#e8eef7;border:1px solid #26344a;border-radius:12px;padding:10px 12px;font-size:15px}
+textarea{min-height:86px;font-family:ui-monospace,monospace;font-size:13px}
+button.act{background:#818cf8;color:#071018;border:0;border-radius:999px;padding:11px 22px;font-weight:800;cursor:pointer;margin-top:14px}
+button.ghost{background:transparent;color:#818cf8;border:1px solid #818cf866;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer;margin-top:14px;margin-left:8px}
+.bar{height:10px;background:#16223a;border-radius:999px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#818cf8,#7dd3fc);border-radius:999px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.muted{color:#8fa3bc;font-size:13.5px;line-height:1.5}
+ul{margin:8px 0;padding-left:20px;line-height:1.6}
+footer{color:#7186a0;font-size:12.5px;margin-top:22px}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#818cf81f;color:#818cf8;border:1px solid #818cf844}
+.warn{color:#fbbf24}.bad{color:#f87171}
+.arcwrap{position:relative}.arc{width:100%;height:auto;display:block}.sched{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}.day{min-width:104px;background:#0c1422;border:1px solid #2a2f5e;border-radius:14px;padding:10px}.day b{color:#818cf8}</style></head>
+<body><div class="wrap">
+<header><div><span class="pill">ARA 1815 · <span data-i18n="local"></span></span>
+<h1 data-i18n="title"></h1><p class="sub" data-i18n="subtitle"></p></div>
+<nav class="langs" aria-label="Language">
+<button data-lang="en">EN</button><button data-lang="pt">PT</button><button data-lang="es">ES</button></nav></header>
+<section class="card"><div class="row"><h2 data-i18n="hero"></h2><span class="pill">127.0.0.1:18150</span></div>
+<div id="hero"><p class="muted" data-i18n="loading"></p></div>
+<div id="verdict"></div><div id="recs"></div>
+<button class="ghost" id="demoBtn" data-i18n="demoBtn"></button></section>
+<section class="card"><h2 data-i18n="analyzeTitle"></h2><p class="muted" data-i18n="analyzeHint"></p>
+<label data-i18n="f_fromOffset"></label><input id="f_fromOffset" type="number" step="any" value="-3">
+<label data-i18n="f_toOffset"></label><input id="f_toOffset" type="number" step="any" value="9">
+<label data-i18n="f_usualWake"></label><input id="f_usualWake" type="number" step="any" value="7">
+<label data-i18n="f_usualSleep"></label><input id="f_usualSleep" type="number" step="any" value="23">
+<label data-i18n="f_preDays"></label><input id="f_preDays" type="number" step="any" value="3">
+<button class="act" id="go" data-i18n="analyze"></button>
+<p class="muted" id="err"></p></section>
+<section class="card"><p class="muted" data-i18n="limits"></p></section>
+<footer>ARA 1815 · <span data-i18n="footer"></span></footer>
+</div><script>
+var I18N={"en": {"local": "Local only · 127.0.0.1", "demoBtn": "Reload demo", "analyzeTitle": "Run your own numbers", "analyzeHint": "Everything is computed on this machine; nothing leaves it.", "analyze": "Calculate", "result": "Result", "error": "Could not calculate. Check the values and try again.", "loading": "Loading demo…", "verdict": "Verdict", "recommendations": "Recommended next steps", "footer": "runs only on 127.0.0.1 · no account, no telemetry, no external network.", "subtitle": "A circadian arc for crossing time zones: shift early, land softer.", "hero": "Circadian flight arc", "f_fromOffset": "Home UTC offset (hours)", "f_toOffset": "Destination UTC offset (hours)", "f_usualWake": "Usual wake hour (0-23)", "f_usualSleep": "Usual sleep hour (0-23)", "f_preDays": "Pre-trip shift days", "r_direction": "Direction", "r_zones": "Zones crossed", "r_adjust": "Estimated adjustment (days)", "r_shift": "Shift per pre-trip day (min)", "r_light": "Light guidance", "r_schedule": "Day-by-day plan", "day": "Day", "wake": "wake", "sleep": "sleep", "dir_east": "Eastbound", "dir_west": "Westbound", "dir_none": "No zone change", "light_morning": "Seek morning light at destination; dim evenings.", "light_evening": "Seek evening light at destination; avoid early bright light.", "light_none": "Keep your usual light routine.", "v_mild": "Mild shift", "v_moderate": "Moderate shift", "v_strong": "Strong shift — plan the first days lightly", "rec_pre": "Start shifting sleep before departure, in small steps.", "rec_anchor": "Anchor meals and wake time to destination hours on arrival.", "rec_nap": "Keep naps short and early; long naps delay the shift.", "title": "Jet Lag Planner", "limits": "Honest limits: this is a simple rule-of-thumb schedule (about one day per zone eastbound, faster westbound), not medical advice. Sleep disorders, medication and health conditions need a clinician."}, "pt": {"local": "Só local · 127.0.0.1", "demoBtn": "Recarregar demo", "analyzeTitle": "Rode seus próprios números", "analyzeHint": "Tudo é calculado nesta máquina; nada sai daqui.", "analyze": "Calcular", "result": "Resultado", "error": "Não deu para calcular. Confira os valores e tente de novo.", "loading": "Carregando demo…", "verdict": "Veredito", "recommendations": "Próximos passos recomendados", "footer": "roda só em 127.0.0.1 · sem conta, sem telemetria, sem rede externa.", "subtitle": "Um arco circadiano para cruzar fusos: ajuste cedo, pouse mais leve.", "hero": "Arco circadiano do voo", "f_fromOffset": "Fuso de casa (UTC±h)", "f_toOffset": "Fuso do destino (UTC±h)", "f_usualWake": "Hora usual de acordar (0-23)", "f_usualSleep": "Hora usual de dormir (0-23)", "f_preDays": "Dias de ajuste antes da viagem", "r_direction": "Direção", "r_zones": "Fusos cruzados", "r_adjust": "Adaptação estimada (dias)", "r_shift": "Deslocamento por dia pré-viagem (min)", "r_light": "Orientação de luz", "r_schedule": "Plano dia a dia", "day": "Dia", "wake": "acordar", "sleep": "dormir", "dir_east": "Para leste", "dir_west": "Para oeste", "dir_none": "Sem mudança de fuso", "light_morning": "Busque luz da manhã no destino; reduza a luz à noite.", "light_evening": "Busque luz do fim de tarde no destino; evite luz forte cedo.", "light_none": "Mantenha sua rotina usual de luz.", "v_mild": "Deslocamento leve", "v_moderate": "Deslocamento moderado", "v_strong": "Deslocamento forte — planeje os primeiros dias com leveza", "rec_pre": "Comece a deslocar o sono antes da partida, em passos pequenos.", "rec_anchor": "Ancore refeições e o acordar nos horários do destino ao chegar.", "rec_nap": "Mantenha cochilos curtos e cedo; cochilos longos atrasam o ajuste.", "title": "Jet Lag Planner", "limits": "Limites honestos: isto é um cronograma simples de regra prática (cerca de um dia por fuso para leste, mais rápido para oeste), não é orientação médica. Distúrbios do sono, medicação e condições de saúde precisam de um profissional."}, "es": {"local": "Solo local · 127.0.0.1", "demoBtn": "Recargar demo", "analyzeTitle": "Ejecuta tus propios números", "analyzeHint": "Todo se calcula en esta máquina; nada sale de aquí.", "analyze": "Calcular", "result": "Resultado", "error": "No se pudo calcular. Revisa los valores e inténtalo de nuevo.", "loading": "Cargando demo…", "verdict": "Veredicto", "recommendations": "Próximos pasos recomendados", "footer": "funciona solo en 127.0.0.1 · sin cuenta, sin telemetría, sin red externa.", "subtitle": "Un arco circadiano para cruzar husos: ajusta temprano, aterriza más suave.", "hero": "Arco circadiano del vuelo", "f_fromOffset": "Huso de casa (UTC±h)", "f_toOffset": "Huso de destino (UTC±h)", "f_usualWake": "Hora habitual de despertar (0-23)", "f_usualSleep": "Hora habitual de dormir (0-23)", "f_preDays": "Días de ajuste antes del viaje", "r_direction": "Dirección", "r_zones": "Husos cruzados", "r_adjust": "Adaptación estimada (días)", "r_shift": "Desplazamiento por día previo (min)", "r_light": "Guía de luz", "r_schedule": "Plan día a día", "day": "Día", "wake": "despertar", "sleep": "dormir", "dir_east": "Hacia el este", "dir_west": "Hacia el oeste", "dir_none": "Sin cambio de huso", "light_morning": "Busca luz de mañana en destino; atenúa las tardes.", "light_evening": "Busca luz de tarde en destino; evita luz fuerte temprano.", "light_none": "Mantén tu rutina habitual de luz.", "v_mild": "Desplazamiento leve", "v_moderate": "Desplazamiento moderado", "v_strong": "Desplazamiento fuerte — planifica los primeros días con calma", "rec_pre": "Empieza a desplazar el sueño antes de partir, en pasos pequeños.", "rec_anchor": "Ancla comidas y despertar a la hora destino al llegar.", "rec_nap": "Siestas cortas y tempranas; las largas retrasan el ajuste.", "title": "Jet Lag Planner", "limits": "Límites honestos: esto es un horario simple de regla práctica (aprox. un día por huso hacia el este, más rápido hacia el oeste), no es consejo médico. Trastornos del sueño, medicación y condiciones de salud necesitan un profesional."}};
+var LANG=localStorage.getItem('ara1815-lang')||'en'; if(!I18N[LANG])LANG='en';
+var t=I18N[LANG]; var last=null;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function fmt(v){var n=Number(v); return isFinite(n)?(Math.round(n*100)/100).toLocaleString(LANG==='pt'?'pt-BR':LANG):String(v);}
+function pad(v){return (v<10?'0':'')+v;}
+function stats(pairs){var h='<div class="grid" style="margin-top:14px">';pairs.forEach(function(p){h+='<div class="stat"><div class="k">'+p[0]+'</div><div class="v">'+p[1]+'</div></div>';});return h+'</div>';}
+
+function render(r){var h='<svg class="arc" viewBox="0 0 640 210"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#312e81"/><stop offset=".5" stop-color="#818cf8"/><stop offset="1" stop-color="#fbbf24"/></linearGradient></defs><path d="M40 190 A 300 170 0 0 1 600 190" fill="none" stroke="url(#g)" stroke-width="10" stroke-linecap="round"/>';
+ r.schedule.forEach(function(s,i){var f=r.schedule.length>1?i/(r.schedule.length-1):0;var ang=Math.PI*(1-f);var x=320+280*Math.cos(ang);var y=190-158*Math.sin(ang);
+  h+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="9" fill="#818cf8" stroke="#0b1020" stroke-width="3"/>';});
+ h+='</svg>';
+ h+=stats([[t.r_direction,t['dir_'+r.direction]],[t.r_zones,r.zones],[t.r_adjust,r.adjustDays],[t.r_shift,r.shiftPerDayMin],[t.r_light,t['light_'+r.light]]]);
+ h+='<h3>'+t.r_schedule+'</h3><div class="sched">';
+ r.schedule.forEach(function(s){h+='<div class="day"><b>'+t.day+' '+s.day+'</b><div>'+t.wake+' '+fmt(s.wake)+':00</div><div>'+t.sleep+' '+fmt(s.sleep)+':00</div></div>';});
+ return h+'</div>';}
+
+function paint(){t=I18N[LANG];document.documentElement.lang=LANG==='pt'?'pt-BR':LANG;document.title='ARA 1815 · '+t.title;
+ document.querySelectorAll('[data-i18n]').forEach(function(el){el.textContent=t[el.getAttribute('data-i18n')]||'';});
+ document.querySelectorAll('.langs button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-lang')===LANG);});
+ if(last)show(last);}
+function show(r){last=r;document.getElementById('hero').innerHTML=render(r);
+ document.getElementById('verdict').innerHTML='<p><span class="tag">'+t.verdict+': '+t['v_'+r.verdict]+'</span></p>';
+ var h='<h3>'+t.recommendations+'</h3><ul>';(r.recommendations||[]).forEach(function(c){h+='<li>'+(t['rec_'+c]||c)+'</li>';});
+ document.getElementById('recs').innerHTML=h+'</ul>';document.getElementById('err').textContent='';}
+function loadDemo(){fetch('/api/demo').then(function(r){return r.json();}).then(show).catch(function(){document.getElementById('err').textContent=t.error;});}
+document.querySelectorAll('.langs button').forEach(function(b){b.addEventListener('click',function(){LANG=b.getAttribute('data-lang');localStorage.setItem('ara1815-lang',LANG);paint();});});
+document.getElementById('demoBtn').addEventListener('click',loadDemo);
+document.getElementById('go').addEventListener('click',function(){
+ var ids=["fromOffset", "toOffset", "usualWake", "usualSleep", "preDays"], types={"fromOffset": "number", "toOffset": "number", "usualWake": "number", "usualSleep": "number", "preDays": "number"}, body={};
+ try{ids.forEach(function(id){var v=document.getElementById('f_'+id).value;
+   body[id]=types[id]==='textarea'?JSON.parse(v):(types[id]==='text'?v:parseFloat(v));});}
+ catch(e){document.getElementById('err').textContent=t.error;return;}
+ fetch('/api/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+  .then(function(r){if(!r.ok)throw new Error('bad');return r.json();}).then(show)
+  .catch(function(){document.getElementById('err').textContent=t.error;});});
+paint();loadDemo();
+</script></body></html>
